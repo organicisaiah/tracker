@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>75 Hard Tracker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--card:#fff;--text:#1c1c1a;--muted:#6f6e68;--line:#e4e2da;--accent:#d9480f;--ok:#2f9e44;--okbg:#d3f0da;--bad:#e03131;--badbg:#fbdcdc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1f1d;--text:#f1efe8;--muted:#9b9a92;--line:#34332f;--accent:#ff8a4c;--ok:#69db7c;--okbg:#1e3a27;--bad:#ff8787;--badbg:#472222;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1f1f1d;--text:#f1efe8;--muted:#9b9a92;--line:#34332f;--accent:#ff8a4c;--ok:#69db7c;--okbg:#1e3a27;--bad:#ff8787;--badbg:#472222;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.day{font-size:44px;font-weight:800;line-height:1}.day small{font-size:18px;color:var(--muted);font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--accent)}
+.banner{background:var(--badbg);color:var(--bad);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-weight:600}
+h2{font-size:16px;margin:0 0 10px}
+.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left}
+.task:first-of-type{border-top:0}.task[disabled]{cursor:default;opacity:.85}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:16px;color:#fff}
+.task.on .box{background:var(--ok);border-color:var(--ok)}.task.on .lbl{text-decoration:line-through;color:var(--muted)}
+.sub{font-size:13px;color:var(--muted)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-head button{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{font-size:11px;color:var(--muted);text-align:center}
+.cell{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;cursor:pointer;position:relative;padding:0}
+.cell.blank{visibility:hidden}.cell.done{background:var(--okbg);color:var(--ok);font-weight:700}
+.cell.miss{background:var(--badbg);color:var(--bad)}.cell.today{outline:2px solid var(--accent)}
+.cell.sel{box-shadow:0 0 0 2px var(--text)}.cell.ph::after{content:"";position:absolute;right:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.photo{width:100%;border-radius:12px;margin-top:10px;display:block}
+.empty{margin-top:10px;padding:28px 12px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted)}
+.btn{display:inline-block;margin-top:10px;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.chip.on{background:var(--okbg);color:var(--ok);border-color:transparent}
+.cell.pd::before{content:"";position:absolute;left:5px;bottom:5px;width:6px;height:6px;border-radius:50%;background:#4c6ef5}
+</style>
+</head>
+<body>
+<main>
+  <div id="banner"></div>
+  <section class="card">
+    <h1>Challenge</h1>
+    <div class="day" id="dayNum"></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </section>
+  <section class="card">
+    <h2>Today’s tasks</h2>
+    <div id="tasks"></div>
+  </section>
+  <section class="card" id="partner"></section>
+  <section class="card">
+    <div class="cal-head">
+      <button id="prev" aria-label="Previous month">‹</button>
+      <h2 id="monthLbl" style="margin:0"></h2>
+      <button id="next" aria-label="Next month">›</button>
+    </div>
+    <div class="grid" id="dow"></div>
+    <div class="grid" id="cal" style="margin-top:6px"></div>
+    <div class="legend"><span>🟩 Complete</span><span>🟥 Missed</span><span>🟠 Your photo</span><span>🔵 Partner done</span></div>
+  </section>
+  <section class="card" id="detail"></section>
+  <div class="row"><button class="btn ghost" id="resetBtn">Restart challenge</button></div>
+  <input type="file" accept="image/*" id="file" hidden>
+</main>
+<script>
+const GOAL=75;
+const TASKS=[
+ {k:'diet',t:'Follow your diet',s:'No cheat meals, no alcohol'},
+ {k:'workout',t:'One 45-minute workout',s:'Indoors or outdoors'},
+ {k:'water',t:'Drink a gallon of water',s:'About 3.8 liters'},
+ {k:'read',t:'Read 10 pages',s:'Nonfiction only'},
+ {k:'photo',t:'Take a progress photo',s:'Checks off when you upload one'}
+];
+const KEY='hard-tracker-v1';
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
+const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const today=()=>fmt(new Date());
+
+let state={start:null,first:null,days:{}};
+try{const r=localStorage.getItem(KEY);if(r)state=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  try{if(dbRef&&myId)dbRef.doc('progress/'+myId).set({start:state.start,first:state.first,days:state.days}).catch(()=>{})}catch(e){}};
+const isDone=d=>{const x=state.days[d];return !!x&&TASKS.every(t=>x[t.k])};
+
+// IndexedDB for photos
+let dbp=null;const photoCache={};
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('hard-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+async function getPhoto(d){if(d in photoCache)return photoCache[d];try{const h=await db();return await new Promise(res=>{const q=h.transaction('p').objectStore('p').get(d);q.onsuccess=()=>{photoCache[d]=q.result||null;res(photoCache[d])};q.onerror=()=>res(null)})}catch(e){return photoCache[d]||null}}
+async function putPhoto(d,v){photoCache[d]=v;try{const h=await db();await new Promise((res,rej)=>{const q=h.transaction('p','readwrite').objectStore('p').put(v,d);q.onsuccess=res;q.onerror=rej})}catch(e){}}
+async function delPhoto(d){photoCache[d]=null;try{const h=await db();h.transaction('p','readwrite').objectStore('p').delete(d)}catch(e){}}
+
+let view=new Date(),sel=today(),notice='';
+view.setDate(1);
+
+function init(){
+  const t=today();
+  if(!state.start){state.start=t;state.first=t}
+  // reset if any day since start (before today) was incomplete
+  for(let d=state.start;diff(d,t)<0;d=addDays(d,1)){
+    if(!isDone(d)){notice='You missed '+parse(d).toLocaleDateString(undefined,{month:'short',day:'numeric'})+', so the challenge restarted at Day 1.';state.start=t;break}
+  }
+  save();
+}
+
+function render(){
+  const t=today();
+  document.getElementById('banner').innerHTML=notice?'<div class="banner">'+notice+'</div>':'';
+  const n=diff(t,state.start)+1;
+  document.getElementById('dayNum').innerHTML=n>GOAL?'Complete 🎉':'Day '+n+' <small>of '+GOAL+'</small>';
+  document.getElementById('barFill').style.width=Math.min(100,(Math.max(0,n-1)+(isDone(t)?1:0))/GOAL*100)+'%';
+  renderTasks();renderPartner();renderCal();renderDetail();
+}
+
+function taskRow(d,tk,editable){
+  const on=!!(state.days[d]&&state.days[d][tk.k]);
+  const photoTask=tk.k==='photo';
+  return '<button class="task'+(on?' on':'')+'" data-k="'+tk.k+'" '+((editable&&!photoTask)?'':'disabled')+'><span class="box">'+(on?'✓':'')+'</span><span><div class="lbl">'+tk.t+'</div><div class="sub">'+tk.s+'</div></span></button>';
+}
+function renderTasks(){
+  const el=document.getElementById('tasks');
+  el.innerHTML=TASKS.map(tk=>taskRow(today(),tk,true)).join('');
+  el.querySelectorAll('.task').forEach(b=>b.onclick=()=>toggle(b.dataset.k));
+}
+function toggle(k){
+  const d=today();state.days[d]=state.days[d]||{};
+  state.days[d][k]=!state.days[d][k];save();render();
+}
+
+function renderCal(){
+  const y=view.getFullYear(),m=view.getMonth(),t=today();
+  document.getElementById('monthLbl').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  document.getElementById('dow').innerHTML=['S','M','T','W','T','F','S'].map(x=>'<div class="dow">'+x+'</div>').join('');
+  const first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate();
+  let h='';for(let i=0;i<first;i++)h+='<div class="cell blank"></div>';
+  for(let i=1;i<=count;i++){
+    const d=y+'-'+pad(m+1)+'-'+pad(i);let c='cell';
+    if(isDone(d))c+=' done';else if(diff(d,t)<0&&diff(d,state.first)>=0)c+=' miss';
+    if(d===t)c+=' today';if(d===sel)c+=' sel';
+    if(state.days[d]&&state.days[d].photo)c+=' ph';
+    if(peers[0]&&peerDone(peers[0],d))c+=' pd';
+    h+='<button class="'+c+'" data-d="'+d+'">'+i+'</button>';
+  }
+  const cal=document.getElementById('cal');cal.innerHTML=h;
+  cal.querySelectorAll('.cell[data-d]').forEach(b=>b.onclick=()=>{sel=b.dataset.d;render()});
+}
+
+async function renderDetail(){
+  const d=sel,t=today(),el=document.getElementById('detail');
+  const label=parse(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const x=state.days[d]||{};
+  const chips=TASKS.map(tk=>'<span class="chip'+(x[tk.k]?' on':'')+'">'+(x[tk.k]?'✓ ':'')+tk.t.replace('Follow your ','').replace('Drink a gallon of ','').replace('Take a ','')+'</span>').join('');
+  const ps=peers.map(p=>'<div class="sub" style="margin-top:8px">'+esc(nm(p.id))+': '+cnt(p,d)+' of '+TASKS.length+' tasks</div>').join('');
+  el.innerHTML='<h2>'+label+'</h2><div class="chips">'+chips+'</div>'+ps+'<div id="ph"></div><div id="pp"></div>';
+  const p=await getPhoto(d);
+  if(d!==sel)return;
+  const ph=document.getElementById('ph');
+  const canAdd=diff(d,t)<=0;
+  if(p){ph.innerHTML='<img class="photo" alt="Progress photo for '+label+'" src="'+p+'">'+(canAdd?'<div class="row"><button class="btn ghost" id="rep">Replace photo</button><button class="btn ghost" id="del">Remove</button>'+(dbRef?'<button class="btn ghost" id="shr">'+(x.shared?'✓ Shared with partner (tap to unshare)':'Share with partner')+'</button>':'')+'</div>':'')}
+  else ph.innerHTML='<div class="empty">No photo for this day</div>'+(canAdd?'<button class="btn" id="add">Add progress photo</button>':'');
+  ['add','rep'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>document.getElementById('file').click()});
+  const del=document.getElementById('del');
+  if(del)del.onclick=async()=>{if(x.shared)await setShare(d,false);await delPhoto(d);state.days[d]=state.days[d]||{};state.days[d].photo=false;save();render()};
+  const shr=document.getElementById('shr');
+  if(shr)shr.onclick=()=>{shr.disabled=true;setShare(d,!x.shared)};
+  loadPeerPhotos(d);
+}
+
+document.getElementById('file').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const d=sel,r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=async()=>{
+    const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    await putPhoto(d,c.toDataURL('image/jpeg',.8));
+    state.days[d]=state.days[d]||{};state.days[d].photo=true;save();render();
+  };im.src=r.result};r.readAsDataURL(f);
+};
+document.getElementById('prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+document.getElementById('next').onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+document.getElementById('resetBtn').onclick=function(){
+  if(this.dataset.armed){state.start=today();notice='';save();delete this.dataset.armed;this.textContent='Restart challenge';render()}
+  else{this.dataset.armed=1;this.textContent='Tap again to confirm restart'}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let dbRef=null,myId=null,peers=[],names={};
+const SHORT={diet:'Diet',workout:'Workout',water:'Water',read:'Reading',photo:'Photo'};
+const cnt=(p,d)=>{const x=p.days&&p.days[d];return x?TASKS.filter(t=>x[t.k]).length:0};
+const peerDone=(p,d)=>cnt(p,d)===TASKS.length;
+const nm=id=>names[id]||'Partner';
+function renderPartner(){
+  const el=document.getElementById('partner'),t=today();
+  if(!dbRef){el.innerHTML='<h2>Partner</h2><div class="sub">Partner view works when you open this page signed in to Claude. For now you are in solo mode.</div>';return}
+  if(!peers.length){el.innerHTML='<h2>Your partner</h2><div class="sub">Share this page’s link. Once your partner opens it, they will show up here.</div>';return}
+  el.innerHTML='<h2>Your partner</h2>'+peers.map(p=>{
+    const n=Math.max(1,diff(t,p.start)+1),c=cnt(p,t),x=(p.days&&p.days[t])||{};
+    return '<div><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(nm(p.id))+'</b><span class="sub">Day '+n+' of '+GOAL+'</span></div><div class="bar"><i style="width:'+(c/TASKS.length*100)+'%"></i></div><div class="sub" style="margin-top:6px">Today: '+c+' of '+TASKS.length+' tasks</div><div class="chips">'+TASKS.map(k=>'<span class="chip'+(x[k.k]?' on':'')+'">'+(x[k.k]?'✓ ':'')+SHORT[k.k]+'</span>').join('')+'</div></div>';
+  }).join('');
+}
+function shrink(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.6))};im.onerror=rej;im.src=src})}
+async function setShare(d,on){
+  try{
+    const ref=dbRef.doc('photos/'+myId+'/d/'+d);
+    if(on){const p=await getPhoto(d);if(!p)return;await ref.set({img:await shrink(p)})}
+    else await ref.delete();
+    state.days[d]=state.days[d]||{};state.days[d].shared=on;save();
+  }catch(e){notice='Could not update sharing. Try again.'}
+  render();
+}
+async function loadPeerPhotos(d){
+  const box=document.getElementById('pp');if(!box||!dbRef)return;
+  for(const p of peers){
+    if(!(p.days&&p.days[d]&&p.days[d].shared))continue;
+    try{
+      const s=await dbRef.doc('photos/'+p.id+'/d/'+d).get();
+      if(d!==sel||!s.exists)continue;
+      const src=s.data().img;if(typeof src!=='string'||!src.startsWith('data:image/'))continue;
+      const h=document.createElement('div');h.className='sub';h.style.marginTop='14px';h.textContent=nm(p.id)+'’s photo';
+      const im=document.createElement('img');im.className='photo';im.alt=nm(p.id)+'’s progress photo';im.src=src;
+      box.append(h,im);
+    }catch(e){}
+  }
+}
+async function connect(){
+  try{
+    if(!window.claude||!claude.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    const mine=await d.doc('progress/'+id).get();
+    if(mine.exists&&!Object.keys(state.days).length){const r=mine.data();state.start=r.start;state.first=r.first;state.days=r.days||{};init()}
+    dbRef=d;myId=id;save();render();
+    d.collection('progress').onSnapshot(async s=>{
+      peers=s.docs.filter(x=>x.id!==id).map(x=>Object.assign({id:x.id},x.data()));
+      try{const ps=await u.profiles(peers.map(p=>p.id));peers.forEach(p=>{const n=ps[p.id]&&ps[p.id].name;if(n)names[p.id]=n})}catch(e){}
+      render();
+    },()=>{});
+  }catch(e){}
+}
+init();render();connect();
+</script>
+</body>
+</html>
